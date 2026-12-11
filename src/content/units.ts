@@ -16,8 +16,9 @@ export const units: UnitInfo[] = [
       "Giving a clear one-minute pitch",
       "Matching your experience to a role",
       "Handling follow-up questions about your work, including gaps and mistakes",
+      "Going a level deeper: how it works, and what you traded off",
     ],
-    format: "2 lessons of about 6 minutes each, plus a Pitch page where you work with your own experience.",
+    format: "Short lessons of about 6 minutes each, plus a Pitch page where you work with your own experience.",
   },
   {
     track: "javascript",
@@ -29,8 +30,25 @@ export const units: UnitInfo[] = [
       "Sorting and transforming arrays without surprises",
       "Copying objects, and when a copy still shares data",
       "Using Map and Set instead of plain objects and arrays",
+      "Explaining how property lookup follows the prototype chain",
     ],
-    format: "3 lessons of about 6 minutes each. Practice for each one unlocks when you finish it. Stop and come back whenever you like.",
+    format: "Short lessons of about 6 minutes each. Practice for each one unlocks when you finish it. Stop and come back whenever you like.",
+  },
+  {
+    track: "typescript",
+    title: "TypeScript, precisely",
+    blurb: "Common TypeScript questions, answered with what the compiler actually does rather than a rule of thumb.",
+    forWho: "Anyone who has written some TypeScript.",
+    learn: ["Why unknown is safer than any", "How interface and type differ"],
+    format: "Short lessons of about 6 minutes each. Practice unlocks when you finish one.",
+  },
+  {
+    track: "engineering",
+    title: "Explaining how you build",
+    blurb: "Follow-up questions about design and testing: where a rule is enforced, and why a test can be trusted.",
+    forWho: "Anyone who can talk about a web app they've worked on.",
+    learn: ["Placing checks in the browser, server and database", "Keeping tests stable and repeatable"],
+    format: "Short lessons of about 6 minutes each. Practice unlocks when you finish one.",
   },
 ];
 
