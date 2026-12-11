@@ -3,6 +3,7 @@ import { APP_NAME, DAILY_INTERVIEW_CAP, FIRST_LESSON_MINUTES } from "@/lib/confi
 import { SEASONS, type Season } from "@/lib/season";
 import { PixelArtBobbin } from "./PixelArtBobbin";
 import { PixelCloud, PixelIcon, type PixelIconName } from "./PixelIcon";
+import { SignedInSwitch } from "./SignedInSwitch";
 
 export const SECTION = "px-5 py-14 sm:px-6 sm:py-20";
 export const INNER = "mx-auto w-full max-w-6xl";
@@ -45,15 +46,26 @@ export function Nav({ current }: { current?: "about" }) {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
-          <Link href="/login" className="font-pixel whitespace-nowrap px-1 py-2 font-bold text-ink underline sm:hidden">
-            Log in
-          </Link>
-          <Link href="/login" className="btn-secondary hidden sm:inline-flex">
-            Log in
-          </Link>
-          <Link href="/login?mode=new" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
-            Start free
-          </Link>
+          <SignedInSwitch
+            signedIn={
+              <Link href="/home" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
+                Open app
+              </Link>
+            }
+            signedOut={
+              <>
+                <Link href="/login" className="font-pixel whitespace-nowrap px-1 py-2 font-bold text-ink underline sm:hidden">
+                  Log in
+                </Link>
+                <Link href="/login" className="btn-secondary hidden sm:inline-flex">
+                  Log in
+                </Link>
+                <Link href="/login?mode=new" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
+                  Start free
+                </Link>
+              </>
+            }
+          />
         </div>
       </div>
     </header>
@@ -114,9 +126,18 @@ function Hero() {
             feedback that points you forward.
           </p>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
-            <Link href="/login?mode=new" className="btn-primary">
-              Start your quest for free
-            </Link>
+            <SignedInSwitch
+              signedIn={
+                <Link href="/home" className="btn-primary">
+                  Open app
+                </Link>
+              }
+              signedOut={
+                <Link href="/login?mode=new" className="btn-primary">
+                  Start your quest for free
+                </Link>
+              }
+            />
             <a href="#how" className="btn-secondary">
               See how it works
             </a>
@@ -316,9 +337,18 @@ function FinalCall() {
             practice interviews every day. Your first lesson takes about {FIRST_LESSON_MINUTES} minutes.
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link href="/login?mode=new" className="btn-primary">
-              Start your quest
-            </Link>
+            <SignedInSwitch
+              signedIn={
+                <Link href="/home" className="btn-primary">
+                  Open app
+                </Link>
+              }
+              signedOut={
+                <Link href="/login?mode=new" className="btn-primary">
+                  Start your quest
+                </Link>
+              }
+            />
             <a href="#how" className="btn-accent">
               Take the tour
             </a>
