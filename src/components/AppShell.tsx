@@ -16,6 +16,7 @@ import { Skeleton } from "./Skeleton";
 import { SyncManager } from "./SyncManager";
 import { Tour } from "./Tour";
 import { useSeason } from "@/lib/useSeason";
+import { useDismissableDetails } from "@/lib/useDismissableDetails";
 
 const NAV: { href: string; label: string; icon: PixelIconName; color: string; match: string[]; tour: string }[] = [
   { href: "/home", label: "Quest map", icon: "star", color: "#f2b93b", match: ["/home", "/lessons", "/streak"], tour: "nav-quest" },
@@ -39,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const auth = useAuthUser();
   const progress = useProgress();
   const season = useSeason();
+  const accountMenu = useDismissableDetails();
   const streak = hydrated ? streakSummary(progress, todayStr()).current : 0;
 
   // Nobody set up on this device yet: send them to the welcome screen. Wait for the online
@@ -60,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <div className="flex items-center gap-3">
           {hydrated && account && (
-            <details className="relative">
+            <details ref={accountMenu} className="relative">
               <summary className="pixel-chip max-w-[7rem] cursor-pointer list-none sm:max-w-none">
                 <span className="truncate font-sans font-bold">{account.name}</span>
               </summary>
