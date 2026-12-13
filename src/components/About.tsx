@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { APP_NAME, FIRST_LESSON_MINUTES } from "@/lib/config";
 import { Eyebrow, Footer, INNER, Nav, SECTION, Title } from "./Landing";
+import { SignedInSwitch } from "./SignedInSwitch";
 import { PixelArtBobbin } from "./PixelArtBobbin";
 import { PixelIcon, type PixelIconName } from "./PixelIcon";
 
@@ -149,9 +150,18 @@ export function About() {
               Your first lesson takes about {FIRST_LESSON_MINUTES} minutes. No card, no pressure.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-              <Link href="/login?mode=new" className="btn-primary">
-                Start your quest for free
-              </Link>
+              <SignedInSwitch
+                signedIn={
+                  <Link href="/home" className="btn-primary">
+                    Open app
+                  </Link>
+                }
+                signedOut={
+                  <Link href="/login?mode=new" className="btn-primary">
+                    Start your quest for free
+                  </Link>
+                }
+              />
               <Link href="/" className="btn-secondary">
                 Back to the tour
               </Link>
