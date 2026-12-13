@@ -1,21 +1,23 @@
 name: Supabase keep-alive
 
 # Free Supabase projects pause after about a week with no database activity.
-# This runs one tiny read every day so tuftly stays awake during breaks from development.
-# Row level security means the anonymous read returns no rows, but it is still a real
-# database query, which is what counts as activity.
+# This runs one tiny query every day so tuftly stays awake during breaks from development.
+# It calls the keepalive() function from supabase/migrations/0004_keepalive.sql, which reads no
+# tables. user_data can't be used here: only signed-in users may read it.
 #
 # Needs two repository secrets (Settings > Secrets and variables > Actions):
 #   SUPABASE_URL              same value as NEXT_PUBLIC_SUPABASE_URL
 #   SUPABASE_PUBLISHABLE_KEY  same value as NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 #
-# Note: GitHub turns off scheduled workflows in a repo with no commits for 60 days.
-# If that happens, it emails you and you can turn this back on from the Actions tab.
+# Note: GitHub can turn off scheduled workflows in a repo with no activity for 60 days.
+# If that happens, turn this back on from the Actions tab.
 
 on:
   schedule:
     - cron: "17 9 * * *" # daily at 09:17 UTC
   workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions: {}
 
 jobs:
   ping:
@@ -31,11 +33,17 @@ jobs:
             echo "::error::Add the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets."
             exit 1
           fi
-          status=$(curl -sS -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 10 \
-            "${SUPABASE_URL%/}/rest/v1/user_data?select=user_id&limit=1" \
-            -H "apikey: $SUPABASE_KEY")
-          echo "Supabase answered with HTTP $status"
-          if [ "$status" != "200" ]; then
-            echo "::error::Keep-alive query failed (HTTP $status). The project may already be paused: restore it from the Supabase dashboard."
-            exit 1
-          fi
+          status=$(curl -sS -o reply.txt -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 10 \
+            "${SUPABASE_URL%/}/rest/v1/rpc/keepalive" \
+            -H "apikey: $SUPABASE_KEY") || status="no answer"
+          echo "Supabase answered: $status"
+          if [ "$status" = "200" ]; then exit 0; fi
+          # Supabase's own reason, such as a wrong key or a missing function.
+          if [ -f reply.txt ]; then head -c 500 reply.txt; echo; fi
+          case "$status" in
+            401|403) hint="Check that SUPABASE_PUBLISHABLE_KEY is this project's publishable key." ;;
+            404) hint="Check SUPABASE_URL, and run supabase/migrations/0004_keepalive.sql in the Supabase SQL editor." ;;
+            *) hint="The project may be paused: check it in the Supabase dashboard." ;;
+          esac
+          echo "::error::Keep-alive query failed ($status). $hint"
+          exit 1
