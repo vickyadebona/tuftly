@@ -149,23 +149,18 @@ export function About() {
             <p className="max-w-xl text-lg text-ink-soft">
               Your first lesson takes about {FIRST_LESSON_MINUTES} minutes. No card, no pressure.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-              <SignedInSwitch
-                signedIn={
-                  <Link href="/home" className="btn-primary">
-                    Open app
-                  </Link>
-                }
-                signedOut={
-                  <Link href="/login?mode=new" className="btn-primary">
-                    Start your quest for free
-                  </Link>
-                }
-              />
-              <Link href="/" className="btn-secondary">
-                Back to the tour
-              </Link>
-            </div>
+            <SignedInSwitch
+              signedIn={
+                <Link href="/home" className="btn-primary">
+                  Open app
+                </Link>
+              }
+              signedOut={
+                <Link href="/login?mode=new" className="btn-primary">
+                  Start your quest for free
+                </Link>
+              }
+            />
           </div>
         </section>
       </main>
