@@ -103,7 +103,12 @@ export function LoginFlow({ linkError = false, startNew = false }: { linkError?:
           </span>
         </Link>
       </header>
-      <main className="flex flex-1 items-center justify-center px-4 pb-12">{children}</main>
+      <main className="flex flex-1 items-center justify-center px-4 pb-6">{children}</main>
+      <footer className="pb-6 text-center text-sm">
+        <Link href="/privacy" className="font-semibold text-teal-deep underline">
+          Privacy
+        </Link>
+      </footer>
     </div>
   );
 

@@ -266,6 +266,7 @@ export function Footer() {
         <span>Made for people who get nervous before <strong className="font-extrabold">AI interviews</strong>.</span>
         <nav aria-label="Footer" className="flex gap-5 font-semibold text-ink">
           <Link href="/about">About</Link>
+          <Link href="/privacy">Privacy</Link>
           <SignedInSwitch signedIn={<Link href="/home">Open app</Link>} signedOut={<Link href="/login">Log in</Link>} />
         </nav>
       </div>
