@@ -122,21 +122,42 @@ body {
   75% { transform: rotate(6deg) translateY(-6px); }
 }
 .bobbin-idle { animation: bobbin-bob 3s ease-in-out infinite; transform-origin: 50% 90%; }
+/* For drawings inside something that is already floating. */
+.bobbin-still img { animation: none; }
 .bobbin-sleep { animation: bobbin-breathe 4s ease-in-out infinite; transform-origin: 50% 90%; }
 .bobbin-cheer { animation: bobbin-wiggle 0.6s ease-in-out 3; transform-origin: 50% 90%; }
+/* Talking: the closed beak covers the open one a few times, then Bobbin rests mid-word. */
+@keyframes bobbin-talk {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.bobbin-shut { opacity: 0; animation: bobbin-talk 0.4s steps(1) 8; }
+.bobbin-shut[data-talking="true"] { animation-iteration-count: infinite; }
+.bobbin-shut[data-talking="false"] { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .bobbin-idle, .bobbin-sleep, .bobbin-cheer { animation: none; }
+  .bobbin-idle, .bobbin-sleep, .bobbin-cheer, .bobbin-shut, .bobbin-shut[data-talking] { animation: none; }
 }
 
-/* Bobbin's wings close round the cup once it has arrived. */
-@keyframes tea-wings {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.tea-wings { animation: tea-wings 0.15s 0.4s both; }
+/* Words Bobbin hasn't reached yet. People who prefer less movement see the whole line. */
+.spoken-later { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
-  .tea-wings { animation: none; }
+  .spoken-later { visibility: visible; }
 }
 
 /* Pixel art stays crisp when scaled. */
 img[src^="/bobbin/"] { image-rendering: pixelated; }
+
+/* Bobbin hopping from one stop of the landing page's quest path to the next. */
+.quest-hop {
+  animation: quest-hop 0.5s ease-out;
+}
+@keyframes quest-hop {
+  50% {
+    transform: translateY(-20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest-hop {
+    animation: none;
+  }
+}

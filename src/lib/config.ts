@@ -22,12 +22,15 @@ export const COMPANION = {
 /** Seasonal outfits follow the device date. Flip for the southern hemisphere. */
 export const HEMISPHERE: "north" | "south" = "north";
 
+/** Where the site lives, for link previews, the sitemap and robots.txt. */
+export const SITE_URL = "https://tuftly.vercel.app";
+
 /** Force one season for testing or screenshots. `null` means follow the date. */
 export const SEASON_OVERRIDE: Season | null = null;
 
 /** Streak rules: gentle by design (no leaderboards, no guilt). */
 export const STREAK = {
-  graceDays: 1, // missing a single day does not break the streak
+  // One missed day a week is covered (fixed rule, in src/lib/streak.ts).
   restDaysPerWeek: 2, // user-chosen days off that never count against them
 } as const;
 
@@ -42,6 +45,13 @@ export const SHOW_UNREVIEWED = process.env.NODE_ENV !== "production";
 
 export const PRESSURE_LEVELS = ["relaxed", "standard", "zara-like"] as const;
 export type PressureLevel = (typeof PRESSURE_LEVELS)[number];
+
+/** What each pace changes. The interview rounds and the landing page both read this. */
+export const PRESSURE: { id: PressureLevel; label: string; seconds: number | null; hints: boolean; note: string }[] = [
+  { id: "relaxed", label: "Relaxed", seconds: null, hints: true, note: "Hints on · No timer" },
+  { id: "standard", label: "Standard", seconds: 300, hints: true, note: "Hints on · Gentle timer" },
+  { id: "zara-like", label: "Interview day", seconds: 180, hints: false, note: "Hints off · Strict timer" },
+];
 
 /**
  * Offer "Share this to help improve lessons" after "Almost". Off until the privacy page is live

@@ -19,6 +19,7 @@ import { getLessons } from "@/content";
 import { getUnit, getUnitNumber } from "@/content/units";
 import { clearLessonPosition, completeLesson, markUnitSeen, saveLessonPosition, useHydrated, useProgress } from "@/lib/store";
 import type { Lesson, LessonIdea, UnitInfo } from "@/lib/types";
+import { correctLine, LESSON_DONE, wrongLine } from "@/lib/phrases";
 import { Bobbin } from "./Bobbin";
 import { ChoiceList } from "./ChoiceList";
 import { CodeBlock } from "./CodeBlock";
@@ -26,6 +27,7 @@ import { LessonDiagram } from "./LessonDiagram";
 import { RichText } from "./RichText";
 import { LessonIntro, UnitIntro } from "./LessonIntro";
 import { LessonSkeleton } from "./Skeleton";
+import { TalkingBobbin } from "./TalkingBobbin";
 
 const STAGE_LABEL = { guess: "Guess", example: "Example", check: "Your turn", reteach: "Another look", explain: "Say it" } as const;
 
@@ -157,7 +159,7 @@ function LessonRun({
           {picked !== null && (
             <>
               <p className="pixel-box bg-mint p-4 text-ink">
-                {picked === idea.guess.answerIndex ? "That's right. " : "Not quite, and it's a common one. "}
+                {picked === idea.guess.answerIndex ? `${correctLine(pos.idea * 2)} ` : `Not quite, and it's a common one. ${wrongLine(pos.idea)} `}
                 <RichText text={idea.guess.reveal} />
               </p>
               <button onClick={() => go(afterGuess(pos))} className="btn-primary">
@@ -170,13 +172,18 @@ function LessonRun({
 
       {!recap && pos.stage === "example" && (
         <section className="flex flex-col gap-4">
-          <h2 className="font-pixel text-xl font-bold text-ink">Worked example</h2>
+          <div className="flex items-end gap-3">
+            {/* He talks when the example is something said out loud, not code. */}
+            <div className="w-16 shrink-0">{idea.workedExample.sample ? <TalkingBobbin /> : <Bobbin />}</div>
+            <h2 className="font-pixel mb-2 text-xl font-bold text-ink">Worked example</h2>
+          </div>
           {idea.workedExample.code && <CodeBlock code={idea.workedExample.code} />}
           {idea.workedExample.sample && (
             <blockquote className="pixel-box whitespace-pre-line bg-teal-wash p-4 text-ink">{idea.workedExample.sample}</blockquote>
           )}
           {idea.workedExample.diagram && <LessonDiagram diagram={idea.workedExample.diagram} />}
-          <ol className="list-decimal space-y-2 pl-5 text-ink">
+          {/* Words to say out loud also get a highlighter mark. For code concepts, bold is enough. */}
+          <ol className={`list-decimal space-y-2 pl-5 text-ink ${idea.workedExample.sample ? "[&_strong]:bg-butter [&_strong]:px-0.5" : ""}`}>
             {idea.workedExample.walkthrough.map((w) => (
               <li key={w}>
                 <RichText text={w} />
@@ -225,7 +232,7 @@ function LessonRun({
             {picked !== null && (
               <>
                 <p className="pixel-box bg-mint p-4 text-ink">
-                  {right ? "That's it. " : "Not quite. This one is easy to mix up. "}
+                  {right ? `${correctLine(pos.idea * 2 + 1)} ` : `Not quite. ${wrongLine(pos.idea + pos.attempt + 1, more)} `}
                   <RichText text={q.explanation} />
                   {!right && !more && " We'll bring this one back in practice."}
                 </p>
@@ -260,7 +267,7 @@ function LessonRun({
 
       {recap && (
         <section className="flex flex-col gap-4">
-          <Bobbin mood="cheering" say="That's the lesson. Here's what to remember." />
+          <Bobbin mood="cheering" say={`${LESSON_DONE} Here's what to remember.`} />
           <ul className="list-disc space-y-2 pl-5 text-ink">
             {lesson.ideas.map((it) => (
               <li key={it.id}>

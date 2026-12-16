@@ -19,7 +19,7 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    title: "Hi, I'm Bobbin!",
+    title: "Peep peep! I'm Bobbin.",
     text: "We start with short lessons that take a few minutes each. There's no timer on them.",
     mood: "sparkle",
     target: "welcome",
@@ -41,14 +41,14 @@ const STEPS: Step[] = [
   },
   {
     title: "Interviews with me",
-    text: "Pick how it feels: relaxed, standard or interview day. Need a breather? Take a tea break and the clock waits for you.",
+    text: "Practice for AI voice interviews here. Pick how it feels: relaxed, standard or interview day. Need a breather? Take a tea break and the clock waits for you.",
     mood: "determined",
     target: "nav-interview",
     placement: "right",
   },
   {
     title: "Gentle streaks",
-    text: "Pick up to two rest days a week and miss a day now and then. Your streak stays safe. No leaderboards, ever.",
+    text: "Rest days and one grace day a week keep your streak safe. Tap the flame for your calendar. No leaderboards, ever.",
     mood: "sleepy",
     target: "streak",
     placement: "below",

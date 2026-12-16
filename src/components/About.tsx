@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { APP_NAME, FIRST_LESSON_MINUTES } from "@/lib/config";
 import { Eyebrow, Footer, INNER, Nav, SECTION, Title } from "./Landing";
+import { SignedInSwitch } from "./SignedInSwitch";
 import { PixelArtBobbin } from "./PixelArtBobbin";
 import { PixelIcon, type PixelIconName } from "./PixelIcon";
 
@@ -56,7 +57,7 @@ export function About() {
             <div className="flex max-w-2xl flex-col gap-4">
               <Eyebrow>About {APP_NAME}</Eyebrow>
               <h1 className="font-pixel text-4xl font-bold leading-[1.05] text-ink sm:text-6xl">
-                Interview practice that stays kind
+                AI interview practice that stays kind
               </h1>
               <p className="text-lg text-ink-soft sm:text-xl">
                 {APP_NAME} started with one hard interview and one word. This is the story, and the
@@ -71,7 +72,7 @@ export function About() {
 
         <Block eyebrow="Where it started" title="One word: “Understood.”">
           <p>
-            I sat an AI interview for a web developer job. The invite said I didn&apos;t need to
+            I sat <strong className="font-extrabold">an AI interview</strong> for a web developer job. The invite said I didn&apos;t need to
             prepare anything. The questions were hard anyway, and I did badly.
           </p>
           <p>
@@ -124,7 +125,7 @@ export function About() {
           </p>
           <p>
             Lessons, drills and practice rounds cost almost nothing to run, so they&apos;re free.
-            I&apos;d like to add an AI interviewer later. That would cost real money every time, so it
+            I&apos;d like to add <strong className="font-extrabold">an AI interviewer</strong> later. That would cost real money every time, so it
             would likely come with a daily limit while it&apos;s free.
           </p>
           <p>
@@ -148,14 +149,18 @@ export function About() {
             <p className="max-w-xl text-lg text-ink-soft">
               Your first lesson takes about {FIRST_LESSON_MINUTES} minutes. No card, no pressure.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-              <Link href="/login?mode=new" className="btn-primary">
-                Start your quest for free
-              </Link>
-              <Link href="/" className="btn-secondary">
-                Back to the tour
-              </Link>
-            </div>
+            <SignedInSwitch
+              signedIn={
+                <Link href="/home" className="btn-primary">
+                  Open app
+                </Link>
+              }
+              signedOut={
+                <Link href="/login?mode=new" className="btn-primary">
+                  Start your quest for free
+                </Link>
+              }
+            />
           </div>
         </section>
       </main>

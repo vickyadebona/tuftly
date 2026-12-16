@@ -1,9 +1,9 @@
 import { APP_NAME, CONTACT_EMAIL } from "@/lib/config";
 import { Eyebrow, Footer, Nav, SECTION } from "./Landing";
 
-// DRAFT: written from what the code actually saves and sends. If you add analytics, an AI
+// Written from what the code actually saves and sends. If you add analytics, an AI
 // feature, payments or anything else that collects or shares data, update this page too.
-const UPDATED = "November 25, 2026";
+const UPDATED = "December 15, 2026";
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -39,8 +39,8 @@ export function Privacy() {
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-10">
             <Block title="If you don't sign in">
               <p>
-                Your name or guest profile, your progress and your pitch are saved in your own browser. We
-                don&apos;t receive them.
+                Your name or guest profile, your progress, your pitch and your voice interview transcripts are saved in
+                your own browser. We don&apos;t receive them.
               </p>
             </Block>
 
@@ -70,8 +70,16 @@ export function Privacy() {
 
             <Block title="What isn't saved">
               <p>
-                Answers you type during lessons, practice and interview rounds aren&apos;t saved or sent to us. We
-                don&apos;t record audio or video.
+                Answers you type or say during lessons, practice and interviews aren&apos;t sent to us, and we
+                don&apos;t save audio or video. Voice interviews keep a transcript of your answers in your browser
+                only, up to the latest 20. You can delete or download each one.
+              </p>
+            </Block>
+
+            <Block title="Your microphone">
+              <p>
+                Voice interviews use your microphone, only if you allow it. Your browser turns your voice into
+                text. Some browsers, including Chrome and Safari, may send the audio to their maker to do that.
               </p>
             </Block>
 
@@ -107,7 +115,7 @@ export function Privacy() {
                 <li>You can use {APP_NAME} without signing in.</li>
                 <li>&quot;Start over with a new role&quot; clears your pitch.</li>
                 <li>
-                  Logging out keeps your name, progress and pitch in that browser. On a shared device, clear the site&apos;s data in
+                  Logging out keeps your name, progress, pitch and transcripts in that browser. On a shared device, clear the site&apos;s data in
                   your browser settings afterward.
                 </li>
                 <li>

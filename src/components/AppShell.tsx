@@ -6,23 +6,31 @@ import { useEffect } from "react";
 import { restartTour, signOut, useAccount } from "@/lib/account";
 import { getSupabase } from "@/lib/supabase/client";
 import { useAuthUser } from "@/lib/useAuthUser";
-import { STREAK } from "@/lib/config";
 import { todayStr } from "@/lib/dates";
+import { leaveGuard, NAV_AGAIN } from "@/lib/events";
 import { useHydrated, useProgress } from "@/lib/store";
-import { computeStreak } from "@/lib/streak";
+import { streakSummary } from "@/lib/streak";
 import { PixelArtBobbin } from "./PixelArtBobbin";
 import { PixelIcon, type PixelIconName } from "./PixelIcon";
 import { Skeleton } from "./Skeleton";
 import { SyncManager } from "./SyncManager";
 import { Tour } from "./Tour";
 import { useSeason } from "@/lib/useSeason";
+import { useDismissableDetails } from "@/lib/useDismissableDetails";
 
 const NAV: { href: string; label: string; icon: PixelIconName; color: string; match: string[]; tour: string }[] = [
-  { href: "/home", label: "Quest map", icon: "star", color: "#f2b93b", match: ["/home", "/lessons"], tour: "nav-quest" },
+  { href: "/home", label: "Quest map", icon: "star", color: "#f2b93b", match: ["/home", "/lessons", "/streak"], tour: "nav-quest" },
   { href: "/review", label: "Practice", icon: "gem", color: "#9fd5ea", match: ["/review"], tour: "nav-review" },
   { href: "/interview", label: "Interviews", icon: "heart", color: "#ff9e80", match: ["/interview"], tour: "nav-interview" },
   { href: "/pitch", label: "Pitch", icon: "speech", color: "#8f73d0", match: ["/pitch"], tour: "nav-pitch" },
 ];
+
+/** Links check first when leaving would end an interview. The current page is NAV_AGAIN's job. */
+const guard = (href: string) => (e: { preventDefault: () => void }) => {
+  if (!leaveGuard.ask || window.location.pathname === href) return;
+  e.preventDefault();
+  leaveGuard.ask(href);
+};
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -32,9 +40,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const auth = useAuthUser();
   const progress = useProgress();
   const season = useSeason();
-  const streak = hydrated
-    ? computeStreak(progress.activeDays, todayStr(), STREAK.graceDays, progress.restWeekdays)
-    : 0;
+  const accountMenu = useDismissableDetails();
+  const streak = hydrated ? streakSummary(progress, todayStr()).current : 0;
 
   // Nobody set up on this device yet: send them to the welcome screen. Wait for the online
   // sign-in check first, since a signed-in person on a new device gets set up automatically.
@@ -47,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SyncManager />
       {hydrated && account && !account.tourDone && <Tour />}
       <header className="flex items-center justify-between gap-2 border-b-[3px] border-line bg-paper px-3 py-2.5 sm:gap-4 sm:px-7 sm:py-3">
-        <Link href="/" className="flex items-center gap-2" aria-label="tuftly landing page">
+        <Link href="/" onNavigate={guard("/")} className="flex items-center gap-2" aria-label="tuftly landing page">
           <PixelArtBobbin mood="sparkle" outfit={season} size={36} />
           <span className="font-pixel text-2xl font-bold text-ink sm:text-3xl">
             tuft<span className="text-teal">ly</span>
@@ -55,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <div className="flex items-center gap-3">
           {hydrated && account && (
-            <details className="relative">
+            <details ref={accountMenu} className="relative">
               <summary className="pixel-chip max-w-[7rem] cursor-pointer list-none sm:max-w-none">
                 <span className="truncate font-sans font-bold">{account.name}</span>
               </summary>
@@ -78,13 +85,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </details>
           )}
           {hydrated ? (
-            <span data-tour="streak" className="pixel-chip whitespace-nowrap bg-peach" aria-label={`${streak} day streak`}>
+            <Link
+              href="/streak"
+              onNavigate={guard("/streak")}
+              data-tour="streak"
+              className="pixel-chip whitespace-nowrap bg-peach hover:bg-butter"
+              aria-label={`${streak} day streak. Open your calendar`}
+            >
               <PixelIcon name="flame" size={18} color="#f08a24" />
               <span className="font-sans font-bold">
                 {streak}
                 <span className="hidden sm:inline"> day streak</span>
               </span>
-            </span>
+            </Link>
           ) : (
             <Skeleton className="h-9 w-16 sm:w-36" />
           )}
@@ -104,6 +117,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 data-tour={item.tour}
                 aria-current={active ? "page" : undefined}
+                onNavigate={guard(item.href)}
+                onClick={() => {
+                  if (pathname === item.href) window.dispatchEvent(new Event(NAV_AGAIN));
+                }}
                 className={`font-pixel flex flex-col items-center justify-center gap-1 border-[3px] px-0.5 py-2.5 text-xs font-bold min-[400px]:px-2 min-[400px]:text-sm md:flex-row md:justify-start md:gap-3 md:px-4 md:py-3 md:text-lg ${
                   active ? "border-line bg-butter text-ink" : "border-transparent text-ink hover:bg-cream-deep"
                 }`}

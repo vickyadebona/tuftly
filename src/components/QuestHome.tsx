@@ -3,20 +3,23 @@
 import Link from "next/link";
 import { getDrills, getLessons } from "@/content";
 import { useAccount } from "@/lib/account";
-import { COMPANION, STREAK } from "@/lib/config";
-import { addDays, todayStr, weekday } from "@/lib/dates";
+import { COMPANION } from "@/lib/config";
+import { todayStr, weekday } from "@/lib/dates";
 import { summarize } from "@/lib/queue";
-import { toggleRestWeekday, useHydrated, useProgress } from "@/lib/store";
+import { useHydrated, useProgress } from "@/lib/store";
+import { streakSummary, weekStartOf } from "@/lib/streak";
 import type { Track } from "@/lib/types";
 import { useSeason } from "@/lib/useSeason";
+import { HELLO, WELCOME_BACK } from "@/lib/phrases";
+import { PathNode, type NodeState } from "./PathNode";
 import { PixelArtBobbin } from "./PixelArtBobbin";
 import { PixelIcon } from "./PixelIcon";
 import { QuestSkeleton } from "./Skeleton";
+import { StreakCelebration } from "./StreakCelebration";
+import { StreakWeek, WEEKDAYS } from "./StreakDays";
 
-const DAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 const COMING_SOON = ["Async basics", "Closures"];
 
-type NodeState = "done" | "current" | "locked";
 
 const UNITS: {
   track: Track;
@@ -31,33 +34,12 @@ const UNITS: {
   { track: "engineering", title: "Explaining how you build", bg: "bg-teal" },
 ];
 
-function PathNode({ state }: { state: NodeState }) {
-  const base = "flex h-14 w-14 shrink-0 items-center justify-center border-[3px] border-line sm:h-[68px] sm:w-[68px]";
-  if (state === "done")
-    return (
-      <span className={`${base} bg-teal`}>
-        <PixelIcon name="check" size={32} color="#4a3326" />
-      </span>
-    );
-  if (state === "current")
-    return (
-      <span className={`${base} bg-butter`}>
-        <PixelIcon name="star" size={32} color="#f2b93b" />
-      </span>
-    );
-  return (
-    <span className={`${base} bg-paper`}>
-      <PixelIcon name="lock" size={28} color="#7a6253" />
-    </span>
-  );
-}
-
 export function QuestHome() {
   const hydrated = useHydrated();
   const progress = useProgress();
   const season = useSeason();
   const account = useAccount();
-  const hello = account && !account.guest ? `Hi ${account.name}, I'm ${COMPANION.name}!` : `Hi, I'm ${COMPANION.name}!`;
+  const hello = account && !account.guest ? `${HELLO} Hi ${account.name}, I'm ${COMPANION.name}.` : `${HELLO} I'm ${COMPANION.name}.`;
   const lessons = getLessons();
 
   const today = hydrated ? todayStr() : "";
@@ -72,24 +54,33 @@ export function QuestHome() {
   let waiting = 0;
   let restDay = false;
   let activeToday = false;
+  const streak = hydrated ? streakSummary(progress, today) : null;
   if (hydrated) {
     const { due, fresh } = summarize(progress, getDrills(), today);
     waiting = due.length + fresh.length;
-    restDay = progress.restWeekdays.includes(weekday(today));
+    restDay = streak!.rest.includes(weekday(today));
     activeToday = progress.activeDays.includes(today);
   }
+
+  // A streak that ended, with nothing done yet today: welcome them back, with no guilt.
+  const startingOver = !!streak && streak.current === 0 && streak.longest > 0;
+  const covered = streak?.justCovered ? streak.graceUsed : null;
+  // The grace day returns when the next week begins.
+  const weekBegins = streak ? WEEKDAYS[weekday(weekStartOf(today, streak.weekStart))] : "";
 
   const say = !hydrated
     ? `Hi, I'm ${COMPANION.name}!`
     : restDay
       ? "Rest day. Take a tea break, your streak is safe."
-      : doneCount === 0
-        ? `${hello} Want to start with a quick lesson?`
+      : covered
+        ? `${COMPANION.name} covered ${WEEKDAYS[weekday(covered)]}. Your ${streak!.current} day streak is safe.`
+        : startingOver
+          ? `${WELCOME_BACK} One practice starts a new streak.`
+          : doneCount === 0
+            ? `${hello} ${inProgress ? "Want to pick up your lesson where you left off?" : "Want to start with a quick lesson?"}`
         : waiting > 0
-          ? `${waiting} short practice${waiting === 1 ? "" : "s"} ready when you are.`
-          : "You're all caught up for today.";
-
-  const weekStart = hydrated ? addDays(today, -weekday(today)) : "";
+          ? `${HELLO} ${waiting} short practice${waiting === 1 ? "" : "s"} ready when you are.`
+          : `${HELLO} Good to see you. You're all caught up for today.`;
 
   const quests: { label: string; done: boolean; note: string; href?: string }[] = [
     { label: "Practice today", done: activeToday, note: activeToday ? "Done" : "Not yet" },
@@ -105,7 +96,7 @@ export function QuestHome() {
   const welcome = (
       <section data-tour="welcome" className="pixel-box flex flex-col items-center gap-3 bg-peach p-4 sm:flex-row sm:gap-6 sm:px-6">
         <PixelArtBobbin
-          mood={restDay ? "sleepy" : doneCount > 0 && waiting > 0 ? "wink" : "sparkle"}
+          mood={restDay ? "sleepy" : covered ? "sparkle" : startingOver || (doneCount > 0 && waiting > 0) ? "wink" : "sparkle"}
           outfit={season}
           size={88}
         />
@@ -130,6 +121,7 @@ export function QuestHome() {
   if (doneCount === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">
+        <StreakCelebration />
         <div className="w-full max-w-2xl">{welcome}</div>
       </div>
     );
@@ -137,6 +129,7 @@ export function QuestHome() {
 
   return (
     <div className="flex flex-col gap-8">
+      <StreakCelebration />
       {welcome}
 
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -147,15 +140,15 @@ export function QuestHome() {
           const unitDone = unitLessons.filter((l) => done.has(l.id)).length;
           return (
             <section key={unit.track} aria-labelledby={`unit-${unit.track}`} className="flex min-w-0 flex-col gap-6">
-              <div className={`flex flex-wrap items-end justify-between gap-4 border-[3px] border-line px-6 py-5 text-ink shadow-[4px_4px_0_rgb(91_58_41/0.28)] ${unit.bg}`}>
+              <div className={`flex flex-col items-start gap-4 lg:flex-row lg:items-end lg:justify-between border-[3px] border-line px-6 py-5 text-ink shadow-[4px_4px_0_rgb(91_58_41/0.28)] ${unit.bg}`}>
                 <div>
                   <p className="font-pixel text-sm font-semibold uppercase tracking-wide">Unit {unitIndex + 1}</p>
                   <h2 id={`unit-${unit.track}`} className="font-pixel text-2xl font-bold sm:text-3xl">
                     {unit.title}
                   </h2>
                 </div>
-                <div className="flex flex-col items-end gap-1.5">
-                  <div className="flex gap-1" aria-hidden="true">
+                <div className="flex shrink-0 flex-col items-start gap-1.5 lg:items-end">
+                  <div className="flex flex-wrap gap-1" aria-hidden="true">
                     {unitLessons.map((l) => (
                       <span
                         key={l.id}
@@ -285,37 +278,17 @@ export function QuestHome() {
 
         <section className="pixel-box flex flex-col gap-3 p-5">
           <h2 className="font-pixel text-xl font-bold text-ink">This week</h2>
-          <div className="flex gap-1.5" role="group" aria-label="Rest days: tap a day to rest">
-            {DAY_LABELS.map((label, day) => {
-              const date = hydrated ? addDays(weekStart, day) : "";
-              const active = hydrated && progress.activeDays.includes(date);
-              const rest = progress.restWeekdays.includes(day);
-              const isToday = hydrated && date === today;
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  onClick={() => toggleRestWeekday(day, STREAK.restDaysPerWeek)}
-                  aria-pressed={rest}
-                  title={rest ? "Rest day (tap to undo)" : "Tap to make this a rest day"}
-                  className={`h-9 flex-1 border-[3px] border-line font-bold ${
-                    active
-                      ? "bg-teal text-ink"
-                      : rest
-                        ? "bg-lilac-deep text-ink"
-                        : isToday
-                          ? "bg-butter text-ink"
-                          : "bg-paper text-ink"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          <StreakWeek today={today} start={streak!.weekStart} statusOf={streak!.statusOf} />
           <p className="text-sm text-ink-soft">
-            Rest days (pick up to {STREAK.restDaysPerWeek}) never hurt your streak.
+            {streak!.graceUsed
+              ? `You've used this week's grace day. It comes back ${weekBegins}.`
+              : startingOver
+                ? `Your longest streak is ${streak!.longest} ${streak!.longest === 1 ? "day" : "days"}. It's saved.`
+                : "Rest days and one grace day a week keep your streak safe."}
           </p>
+          <Link href="/streak" className="self-start font-semibold text-teal-deep underline">
+            Calendar and rest days
+          </Link>
         </section>
       </aside>
     </div>
