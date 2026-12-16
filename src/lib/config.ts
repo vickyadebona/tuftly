@@ -49,3 +49,6 @@ export type PressureLevel = (typeof PRESSURE_LEVELS)[number];
  * supabase/migrations/ so the table is created.
  */
 export const SHARE_GAPS: boolean = false;
+
+/** Where people write about their data, shown on the privacy page. The mailbox must work before that page goes live. */
+export const CONTACT_EMAIL: string | null = "vicky@tuftly.app";

@@ -339,6 +339,7 @@ export function Footer() {
         <span>Made for people who get nervous before interviews.</span>
         <nav aria-label="Footer" className="flex gap-5 font-semibold text-ink">
           <Link href="/about">About</Link>
+          <Link href="/privacy">Privacy</Link>
           <Link href="/login">Log in</Link>
         </nav>
       </div>
