@@ -61,4 +61,4 @@ export const PRESSURE: { id: PressureLevel; label: string; seconds: number | nul
 export const SHARE_GAPS: boolean = false;
 
 /** Where people write about their data, shown on the privacy page. The mailbox must work before that page goes live. */
-export const CONTACT_EMAIL: string | null = "vicky@tuftly.app";
+export const CONTACT_EMAIL: string | null = "info@tuftly.app";
