@@ -32,7 +32,7 @@ export function LandingNav({ current }: { current?: "about" }) {
   return (
     <header className="bg-cream">
       <div className={`${INNER} flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4`}>
-        <Link href="/" className="flex items-center gap-2" aria-label={`${APP_NAME} home`}>
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${APP_NAME} home`}>
           <PixelArtBobbin mood="sparkle" size={36} />
           <span className="font-pixel text-2xl font-bold text-ink sm:text-3xl">
             tuft<span className="text-teal">ly</span>
@@ -50,7 +50,7 @@ export function LandingNav({ current }: { current?: "about" }) {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <SignedInSwitch
             signedIn={
               <Link href="/home" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
@@ -59,10 +59,7 @@ export function LandingNav({ current }: { current?: "about" }) {
             }
             signedOut={
               <>
-                <Link href="/login" className="font-pixel whitespace-nowrap px-1 py-2 font-bold text-ink underline sm:hidden">
-                  Log in
-                </Link>
-                <Link href="/login" className="btn-secondary hidden sm:inline-flex">
+                <Link href="/login" className="btn-secondary hidden md:inline-flex">
                   Log in
                 </Link>
                 <Link href="/login?mode=new" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
@@ -100,6 +97,14 @@ export function LandingNav({ current }: { current?: "about" }) {
                   {link.label}
                 </Link>
               ))}
+              <SignedInSwitch
+                signedIn={null}
+                signedOut={
+                  <Link href="/login" className="px-3 py-2.5 text-left font-semibold text-ink hover:bg-cream-deep md:hidden">
+                    Log in
+                  </Link>
+                }
+              />
             </nav>
           </details>
         </div>
