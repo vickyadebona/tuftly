@@ -121,6 +121,7 @@ export function QuestHome() {
   if (doneCount === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">
+        <h1 className="sr-only">Quest map</h1>
         <StreakCelebration />
         <div className="w-full max-w-2xl">{welcome}</div>
       </div>
@@ -129,6 +130,7 @@ export function QuestHome() {
 
   return (
     <div className="flex flex-col gap-8">
+      <h1 className="sr-only">Quest map</h1>
       <StreakCelebration />
       {welcome}
 

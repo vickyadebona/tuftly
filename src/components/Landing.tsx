@@ -6,12 +6,15 @@ import { RichText } from "./RichText";
 import { MoodPicker, PaceSlider } from "./BobbinPickers";
 import { FeaturePreviews } from "./FeaturePreviews";
 import { IslandArt } from "./IslandArt";
+import { LandingNav } from "./LandingNav";
 import { QuestPath } from "./QuestPath";
 import { SeasonBadgeTea, SeasonHeadline } from "./SeasonHeadline";
 import { READY } from "@/lib/phrases";
 import { HeroScene, HeroSky } from "./HeroScene";
 import { PixelIcon } from "./PixelIcon";
 import { SignedInSwitch } from "./SignedInSwitch";
+
+export const Nav = LandingNav;
 
 export const SECTION = "px-5 py-14 sm:px-6 sm:py-20";
 export const INNER = "mx-auto w-full max-w-6xl";
@@ -33,50 +36,6 @@ function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; 
       <Title>{title}</Title>
       <p className="text-lg text-ink-soft"><RichText text={sub} /></p>
     </div>
-  );
-}
-
-export function Nav({ current }: { current?: "about" }) {
-  return (
-    <header className="bg-cream">
-      <div className={`${INNER} flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 sm:py-4`}>
-        <Link href="/" className="flex items-center gap-2" aria-label={`${APP_NAME} home`}>
-          <PixelArtBobbin mood="sparkle" size={36} />
-          <span className="font-pixel text-2xl font-bold text-ink sm:text-3xl">
-            tuft<span className="text-teal">ly</span>
-          </span>
-        </Link>
-        <nav className="hidden items-center gap-8 font-semibold text-ink md:flex" aria-label="Sections">
-          <Link href="/#how">How it works</Link>
-          <Link href="/#bobbin">Meet Bobbin</Link>
-          <Link href="/about" aria-current={current === "about" ? "page" : undefined} className={current === "about" ? "underline decoration-[3px] underline-offset-8" : ""}>
-            About
-          </Link>
-        </nav>
-        <div className="flex items-center gap-3">
-          <SignedInSwitch
-            signedIn={
-              <Link href="/home" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
-                Open app
-              </Link>
-            }
-            signedOut={
-              <>
-              <Link href="/login" className="font-pixel whitespace-nowrap px-1 py-2 font-bold text-ink underline sm:hidden">
-                Log in
-              </Link>
-              <Link href="/login" className="btn-secondary hidden sm:inline-flex">
-                Log in
-              </Link>
-              <Link href="/login?mode=new" className="btn-primary whitespace-nowrap !px-3 !py-2 !text-sm sm:!px-5 sm:!py-2.5 sm:!text-base">
-                Start free
-              </Link>
-              </>
-            }
-          />
-        </div>
-      </div>
-    </header>
   );
 }
 
@@ -277,7 +236,7 @@ export function Footer() {
 export function Landing() {
   return (
     <>
-      <Nav />
+      <LandingNav />
       <main>
         <Hero />
         <HowItWorks />

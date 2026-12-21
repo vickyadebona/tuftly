@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { adoptAccount, dropAccount, getAccount, subscribeAccount } from "@/lib/account";
 import { claimDevice } from "@/lib/device";
 import { mergeProgress } from "@/lib/merge";
@@ -20,13 +20,14 @@ interface Remote {
 /**
  * Keeps progress saved online while signed in. Local first: the app always reads and writes
  * this device, and this quietly merges with the saved copy and pushes changes a moment later.
- * Renders nothing.
+ * Shows a small notice when a cloud save fails and is retrying.
  */
 export function SyncManager() {
   const { user } = useAuthUser();
   const userId = user?.id;
   const email = user?.email ?? null;
   const meta = user?.user_metadata;
+  const [saveFailed, setSaveFailed] = useState(false);
   // Google sends a full name; Bobbin only needs the first. A name typed at sign-up is kept whole.
   const metaName =
     typeof meta?.full_name === "string"
@@ -60,7 +61,7 @@ export function SyncManager() {
         ...(sendPitch ? { pitch } : {}),
         updated_at: new Date().toISOString(),
       });
-      if (error) return;
+      if (error) throw error;
       lastPushed = snapshot;
       if (sendPitch) savedPitch = pitchJson;
     }
@@ -82,6 +83,7 @@ export function SyncManager() {
         }
       },
       push,
+      onPushStatus: (ok) => setSaveFailed(!ok),
       watch: (onChange) => {
         const offProgress = subscribeProgress(onChange);
         const offAccount = subscribeAccount(onChange);
@@ -95,5 +97,16 @@ export function SyncManager() {
     });
   }, [userId, email, metaName]);
 
-  return null;
+  if (!userId || !saveFailed) return null;
+
+  return (
+    <div
+      role="status"
+      className="pointer-events-none fixed inset-x-0 bottom-[4.75rem] z-40 flex justify-center px-3 md:bottom-4"
+    >
+      <p className="pixel-chip bg-peach text-sm shadow-[4px_4px_0_rgb(91_58_41/0.28)]">
+        Couldn&apos;t save · retrying
+      </p>
+    </div>
+  );
 }

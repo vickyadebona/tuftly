@@ -3,7 +3,10 @@ import { Suspense } from "react";
 import { LoginFlow } from "@/components/LoginFlow";
 import { Skeleton } from "@/components/Skeleton";
 
-export const metadata: Metadata = { title: "Join" };
+export const metadata: Metadata = {
+  title: "Join",
+  robots: { index: false, follow: false },
+};
 
 async function LoginContent({ searchParams }: { searchParams: Promise<{ error?: string; mode?: string }> }) {
   const { error, mode } = await searchParams;

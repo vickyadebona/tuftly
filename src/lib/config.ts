@@ -23,7 +23,7 @@ export const COMPANION = {
 export const HEMISPHERE: "north" | "south" = "north";
 
 /** Where the site lives, for link previews, the sitemap and robots.txt. */
-export const SITE_URL = "https://tuftly.vercel.app";
+export const SITE_URL = "https://www.tuftly.app";
 
 /** Force one season for testing or screenshots. `null` means follow the date. */
 export const SEASON_OVERRIDE: Season | null = null;

@@ -15,9 +15,15 @@ export function useAuthUser(): { user: User | null; ready: boolean } {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) setState({ user: data.session?.user ?? null, ready: true });
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setState({ user: data.session?.user ?? null, ready: true });
+      })
+      .catch(() => {
+        // A failed session check should not leave the app waiting forever (and blocking redirects).
+        if (active) setState({ user: null, ready: true });
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setState({ user: session?.user ?? null, ready: true });
     });

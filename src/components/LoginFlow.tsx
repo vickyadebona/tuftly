@@ -13,10 +13,42 @@ import { GoogleButton, useGoogleEnabled } from "./GoogleButton";
 import { PixelArtBobbin } from "./PixelArtBobbin";
 import { Skeleton } from "./Skeleton";
 
+type OtpErrorKind = "email" | "rate" | "network";
+
+function otpErrorKind(error: { message?: string; status?: number; code?: string }): OtpErrorKind {
+  const msg = (error.message ?? "").toLowerCase();
+  const code = (error.code ?? "").toLowerCase();
+  if (
+    error.status === 429 ||
+    code.includes("rate") ||
+    msg.includes("rate") ||
+    msg.includes("too many") ||
+    msg.includes("over_email_send_rate_limit")
+  ) {
+    return "rate";
+  }
+  if (
+    code.includes("network") ||
+    msg.includes("network") ||
+    msg.includes("fetch failed") ||
+    msg.includes("failed to fetch") ||
+    msg.includes("offline")
+  ) {
+    return "network";
+  }
+  return "email";
+}
+
+const OTP_ERROR_COPY: Record<OtpErrorKind, string> = {
+  email: "That didn't work. Check the email address and try again.",
+  rate: "Too many sign-in emails just now. Wait a minute and try again.",
+  network: "Couldn't reach the sign-in service. Check your connection and try again.",
+};
+
 /** Passwordless sign-in: Google, or a one-time link by email. Shown only when Supabase is set up. */
 function SignInOptions({ name, intro, onSent }: { name?: string; intro: string; onSent: (email: string) => void }) {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | OtpErrorKind>("idle");
   const google = useGoogleEnabled();
   const supabase = getSupabase();
   if (!supabase) return null;
@@ -24,7 +56,7 @@ function SignInOptions({ name, intro, onSent }: { name?: string; intro: string; 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (!email.includes("@")) {
-      setStatus("error");
+      setStatus("email");
       return;
     }
     setStatus("sending");
@@ -35,7 +67,7 @@ function SignInOptions({ name, intro, onSent }: { name?: string; intro: string; 
         data: name?.trim() ? { name: name.trim() } : undefined,
       },
     });
-    if (error) setStatus("error");
+    if (error) setStatus(otpErrorKind(error));
     else onSent(email.trim());
   }
 
@@ -60,13 +92,13 @@ function SignInOptions({ name, intro, onSent }: { name?: string; intro: string; 
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (status === "error") setStatus("idle");
+            if (status !== "idle" && status !== "sending") setStatus("idle");
           }}
           className="border-[3px] border-line bg-paper p-3 text-ink"
         />
-        {status === "error" && (
+        {status !== "idle" && status !== "sending" && (
           <span role="alert" className="text-sm font-semibold text-orange-deep">
-            That didn&apos;t work. Check the email address and try again.
+            {OTP_ERROR_COPY[status]}
           </span>
         )}
         <button type="submit" disabled={status === "sending"} className="btn-accent">

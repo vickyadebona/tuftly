@@ -16,16 +16,19 @@ export interface Account {
 const KEY = "tuftly-account-v1";
 
 let cache: { raw: string | null; value: Account | null } = { raw: null, value: null };
+/** When setItem fails, keep the latest value here so the session does not reload stale storage. */
+let memoryFallback: Account | null | undefined;
 const listeners = new Set<() => void>();
 
 function read(): Account | null {
+  if (memoryFallback !== undefined) return memoryFallback;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw === cache.raw) return cache.value;
     cache = { raw, value: raw ? (JSON.parse(raw) as Account) : null };
     return cache.value;
   } catch {
-    return null;
+    return memoryFallback !== undefined ? memoryFallback : null;
   }
 }
 
@@ -40,10 +43,19 @@ function subscribe(cb: () => void) {
 
 function write(next: Account | null) {
   try {
-    if (next) window.localStorage.setItem(KEY, JSON.stringify(next));
-    else window.localStorage.removeItem(KEY);
+    if (next) {
+      const raw = JSON.stringify(next);
+      window.localStorage.setItem(KEY, raw);
+      cache = { raw, value: next };
+    } else {
+      window.localStorage.removeItem(KEY);
+      cache = { raw: null, value: null };
+    }
+    memoryFallback = undefined;
   } catch {
-    // Storage blocked (private mode). The account just won't persist this session.
+    // Storage blocked (private mode). Keep the update in memory for this session.
+    memoryFallback = next;
+    cache = { raw: cache.raw, value: next };
   }
   listeners.forEach((l) => l());
 }

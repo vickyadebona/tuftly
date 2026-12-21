@@ -32,16 +32,19 @@ const KEY = "tuftly-progress-v1";
 const EMPTY: Progress = { cards: {}, activeDays: [], lessonsDone: [], restWeekdays: [], lessonProgress: {}, struggled: [], unitsSeen: [] };
 
 let cache: { raw: string | null; value: Progress } = { raw: null, value: EMPTY };
+/** When setItem fails, keep the latest value here so the session does not reload stale storage. */
+let memoryFallback: Progress | null = null;
 const listeners = new Set<() => void>();
 
 function read(): Progress {
+  if (memoryFallback) return memoryFallback;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw === cache.raw) return cache.value;
     cache = { raw, value: raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY };
     return cache.value;
   } catch {
-    return EMPTY;
+    return memoryFallback ?? EMPTY;
   }
 }
 
@@ -56,10 +59,15 @@ function subscribe(cb: () => void) {
 
 function update(fn: (p: Progress) => Progress) {
   const next = fn(read());
+  const raw = JSON.stringify(next);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.localStorage.setItem(KEY, raw);
+    cache = { raw, value: next };
+    memoryFallback = null;
   } catch {
-    // Storage blocked (private mode, full). Progress just won't persist this session.
+    // Storage blocked (private mode, full). Keep the update in memory for this session.
+    memoryFallback = next;
+    cache = { raw: cache.raw, value: next };
   }
   listeners.forEach((l) => l());
 }

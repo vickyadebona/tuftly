@@ -121,16 +121,19 @@ export function newerPitch(local: PitchData, saved: PitchData | null): PitchData
 
 const KEY = "tuftly-pitch-v1";
 let cache: { raw: string | null; value: PitchData } = { raw: null, value: EMPTY_PITCH };
+/** When setItem fails, keep the latest value here so the session does not reload stale storage. */
+let memoryFallback: PitchData | null | undefined;
 const listeners = new Set<() => void>();
 
 function read(): PitchData {
+  if (memoryFallback !== undefined) return memoryFallback ?? EMPTY_PITCH;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw === cache.raw) return cache.value;
     cache = { raw, value: raw ? { ...EMPTY_PITCH, ...JSON.parse(raw) } : EMPTY_PITCH };
     return cache.value;
   } catch {
-    return EMPTY_PITCH;
+    return memoryFallback !== undefined ? (memoryFallback ?? EMPTY_PITCH) : EMPTY_PITCH;
   }
 }
 
@@ -149,10 +152,19 @@ export function usePitch(): PitchData {
 
 function write(next: PitchData | null) {
   try {
-    if (next) window.localStorage.setItem(KEY, JSON.stringify(next));
-    else window.localStorage.removeItem(KEY);
+    if (next) {
+      const raw = JSON.stringify(next);
+      window.localStorage.setItem(KEY, raw);
+      cache = { raw, value: next };
+    } else {
+      window.localStorage.removeItem(KEY);
+      cache = { raw: null, value: EMPTY_PITCH };
+    }
+    memoryFallback = undefined;
   } catch {
-    // Storage blocked: the pitch just won't persist this session.
+    // Storage blocked: keep the update in memory for this session.
+    memoryFallback = next;
+    cache = { raw: cache.raw, value: next ?? EMPTY_PITCH };
   }
   listeners.forEach((l) => l());
 }
