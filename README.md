@@ -7,7 +7,7 @@ A free-first, gentle practice space for web developer interviews run by AI voice
 ## Decisions so far
 - **Audience:** all levels, including people returning after time away. Starts with JavaScript, then TypeScript; backend and system design later.
 - **Freemium, free-first.** AI interviews are capped at **2 per day** (`src/lib/config.ts`).
-- **One companion character** for v1: **Bobbin, a little round bird** (hatch, grow, fledge as skills level up). Bobbin is **pixel art only** (decided): AI-generated with Canva from one approved concept, saved as 200×200 transparent PNGs in `public/bobbin/pixel/<season>/<mood>.png`; sparkly eyes are the default. The earlier smooth SVG and code-generated sprite versions were removed. AI concept art lives in `design/`. Logo exploration is at `/logo`. **Seasonal outfits** follow the device date (`src/lib/season.ts`; winter scarf Dec–Feb, autumn beret Sep–Nov, spring flower crown, summer sun hat, autumn beret; `HEMISPHERE` and `SEASON_OVERRIDE` in config), previewed at `/seasons`. Every season has all 9 pixel-art expressions (the wink is drawn from the others by `scripts/make-wink.mjs`), plus a sipping pose for the tea break made by `scripts/make-sip.mjs` and a talking pose for spoken worked examples made by `scripts/make-talk.mjs` (`public/bobbin/pixel/<season>/`). No picking or customization yet. Before launch: get a trademark attorney to check "tuftly" (nearby TUFT/TUFTCON filings exist) and "Bobbin", and register the domain (tuftly.app / .io / .dev looked free; tuft.ly is a risky `.ly` domain, best used only as a redirect) and handles.
+- **One companion character** for v1: **Bobbin, a little round bird** (hatch, grow, fledge as skills level up). Bobbin is **pixel art only** (decided): AI-generated with Canva from one approved concept, saved as 200×200 transparent WebPs in `public/bobbin/pixel/<season>/<mood>.webp`; sparkly eyes are the default. The earlier smooth SVG and code-generated sprite versions were removed. AI concept art lives in `design/`. Logo exploration is at `/logo`. **Seasonal outfits** follow the device date (`src/lib/season.ts`; winter scarf Dec–Feb, autumn beret Sep–Nov, spring flower crown, summer sun hat, autumn beret; `HEMISPHERE` and `SEASON_OVERRIDE` in config), previewed at `/seasons`. Every season has all 9 pixel-art expressions (the wink is drawn from the others by `scripts/make-wink.mjs`), plus a sipping pose for the tea break made by `scripts/make-sip.mjs` and a talking pose for spoken worked examples made by `scripts/make-talk.mjs` (`public/bobbin/pixel/<season>/`). No picking or customization yet. Before launch: get a trademark attorney to check "tuftly" (nearby TUFT/TUFTCON filings exist) and "Bobbin", and register the domain (tuftly.app / .io / .dev looked free; tuft.ly is a risky `.ly` domain, best used only as a redirect) and handles.
 - **No leaderboards.** Streaks count practiced days: one practice answer, interview answer or finished lesson (tea breaks don't count). Up to two rest days and one grace day a week keep them going (`src/lib/streak.ts`).
 - **Feedback:** scores per topic plus targeted drills. No replay of weak moments.
 - **Scoring is rubric-based**, not free-form LLM judgment, so it stays honest and cheaper.
@@ -36,7 +36,7 @@ Based on the Dunlosky et al. (2013) review of study techniques, which rated prac
 Lessons and drills in `src/content/` are AI-drafted and human-reviewed. The first 3 lessons and 9 drills were reviewed and marked `reviewed: true`. New AI-drafted content starts with `reviewed: false`. Drafts are visible in development only; set `reviewed: true` after you check every claim and the production build will include them.
 
 ## Stack
-Next.js + TypeScript + Tailwind, Supabase (later), Claude API (later), in-browser sandboxed code execution (later). Needs Node 22 (`nvm use`).
+Next.js + TypeScript + Tailwind, Supabase (auth + progress sync, already active), Claude API (later), in-browser sandboxed code execution (later). Needs Node 22 (`nvm use`).
 
 ## Run
 ```bash
@@ -53,11 +53,11 @@ A reference for the colors, type, pixel-art pieces and screens. Run it with `npm
 - Like the live site, a static build hides lessons and drills marked `reviewed: false`. The dev server shows everything.
 - Tailwind runs through Turbopack in the app, so Storybook uses the Vite plugin (`@tailwindcss/vite`) against the same `src/app/globals.css`.
 
-## Accounts and saved progress (Supabase, optional)
-Everything works on this device without it. With Supabase set up, people can sign in with an emailed link (no passwords) and their progress follows them across devices. The app stays local-first: it reads and writes this device, then merges with the saved copy and syncs a moment later (`src/lib/merge.ts` has the rules and tests). What one account leaves on a shared device is never merged into another (`src/lib/owner.ts`).
-1. Create a project at supabase.com.
+## Accounts and saved progress (Supabase)
+Everything works on this device without signing in. With Supabase (already set up for production), people can sign in with an emailed link (no passwords) and their progress follows them across devices. The app stays local-first: it reads and writes this device, then merges with the saved copy and syncs a moment later (`src/lib/merge.ts` has the rules and tests). What one account leaves on a shared device is never merged into another (`src/lib/owner.ts`).
+1. Create a project at supabase.com (or reuse the existing one).
 2. SQL editor: run the files in `supabase/migrations/` in order (one table, row level security so people only see their own row).
-3. Authentication > URL Configuration: set the Site URL to `https://tuftly.vercel.app` and add redirect URLs `http://localhost:3000/**`, `https://tuftly.vercel.app/auth/callback` and, so preview links can sign in, `https://tuftly-*-terra-scape.vercel.app/**`.
+3. Authentication > URL Configuration: set the Site URL to `https://www.tuftly.app` and add redirect URLs `http://localhost:3000/**`, `https://www.tuftly.app/auth/callback` and, so preview links can sign in, `https://tuftly-*-terra-scape.vercel.app/**`.
 4. Copy `.env.local.example` to `.env.local` and fill in the project URL and publishable key (Project Settings > API). Add the same two variables in Vercel.
 5. Restart the dev server.
 The built-in email sender only mails addresses on the project's own team, a couple per hour, so add custom SMTP before anyone else signs in.
@@ -66,7 +66,7 @@ Shared gaps (switched off, `SHARE_GAPS` in `src/lib/config.ts`): after "Almost",
 Next: a server-side counter for the 2 interviews a day cap.
 
 ## Deploy
-The GitHub repo is `vickyadebona/tuftly` (private) and Vercel builds it. Pushes to `main` go live; other branches get preview links. Node 22 is pinned in `package.json`.
+The GitHub repo is `vickyadebona/tuftly` (public) and Vercel builds it at [www.tuftly.app](https://www.tuftly.app). Pushes to `main` go live; other branches get preview links. Node 22 is pinned in `package.json`.
 
 ## Milestones
 1. Foundation (this scaffold) 2. Content pipeline 3. Lessons + drills + streaks 4. Skill map + optional placement quiz 5. Text AI interview 6. Voice mode 7. Later: backend, system design, human-interview prep

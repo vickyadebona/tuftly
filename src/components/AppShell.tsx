@@ -63,7 +63,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-3">
           {hydrated && account && (
             <details ref={accountMenu} className="relative">
-              <summary className="pixel-chip max-w-[7rem] cursor-pointer list-none sm:max-w-none">
+              <summary
+                className="pixel-chip max-w-[7rem] cursor-pointer list-none sm:max-w-none"
+                aria-haspopup="menu"
+                aria-label={`Account menu for ${account.name}`}
+              >
                 <span className="truncate font-sans font-bold">{account.name}</span>
               </summary>
               <div className="pixel-box absolute right-0 z-40 mt-2 flex w-44 flex-col gap-1 p-2">

@@ -17,24 +17,32 @@ const EMPTY: VoiceData = { interviews: [], used: {} };
 const KEEP = 20;
 
 let cache: { raw: string | null; value: VoiceData } = { raw: null, value: EMPTY };
+/** When setItem fails, keep the latest value here so the session does not reload stale storage. */
+let memoryFallback: VoiceData | null = null;
 const listeners = new Set<() => void>();
 
 function read(): VoiceData {
+  if (memoryFallback) return memoryFallback;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw === cache.raw) return cache.value;
     cache = { raw, value: raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY };
     return cache.value;
   } catch {
-    return EMPTY;
+    return memoryFallback ?? EMPTY;
   }
 }
 
 function write(next: VoiceData) {
+  const raw = JSON.stringify(next);
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.localStorage.setItem(KEY, raw);
+    cache = { raw, value: next };
+    memoryFallback = null;
   } catch {
-    // Storage blocked: practice still works, nothing is kept.
+    // Storage blocked: keep the update in memory so practice still works this session.
+    memoryFallback = next;
+    cache = { raw: cache.raw, value: next };
   }
   listeners.forEach((l) => l());
 }
