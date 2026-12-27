@@ -56,7 +56,7 @@ A reference for the colors, type, pixel-art pieces and screens. Run it with `npm
 ## Accounts and saved progress (Supabase)
 Everything works on this device without signing in. With Supabase (already set up for production), people can sign in with an emailed link (no passwords) and their progress follows them across devices. The app stays local-first: it reads and writes this device, then merges with the saved copy and syncs a moment later (`src/lib/merge.ts` has the rules and tests). What one account leaves on a shared device is never merged into another (`src/lib/owner.ts`).
 1. Create a project at supabase.com (or reuse the existing one).
-2. SQL editor: run the files in `supabase/migrations/` in order (one table, row level security so people only see their own row).
+2. SQL editor: run the files in `supabase/migrations/` in order (`user_data`, with row level security so people only see their own row, plus a tiny `heartbeat` table for the keep-alive workflow).
 3. Authentication > URL Configuration: set the Site URL to `https://www.tuftly.app` and add redirect URLs `http://localhost:3000/**`, `https://www.tuftly.app/auth/callback` and, so preview links can sign in, `https://tuftly-*-terra-scape.vercel.app/**`.
 4. Copy `.env.local.example` to `.env.local` and fill in the project URL and publishable key (Project Settings > API). Add the same two variables in Vercel.
 5. Restart the dev server.
