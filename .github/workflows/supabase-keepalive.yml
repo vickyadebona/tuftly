@@ -1,9 +1,10 @@
 name: Supabase keep-alive
 
-# Free Supabase projects pause after about a week with no database activity.
-# This runs one tiny query every day so tuftly stays awake during breaks from development.
-# It calls the keepalive() function from supabase/migrations/0004_keepalive.sql, which reads no
-# tables. user_data can't be used here: only signed-in users may read it.
+# Free Supabase projects pause after about a week without enough database activity. Supabase says
+# a few requests a day is typically enough, but publishes no exact number, so this can't promise
+# to prevent a pause. One "select 1" a day was not enough.
+# This reads the heartbeat table (supabase/migrations/0005_heartbeat.sql) five times, every four
+# hours. user_data can't be used here: only signed-in users may read it.
 #
 # Needs two repository secrets (Settings > Secrets and variables > Actions):
 #   SUPABASE_URL              same value as NEXT_PUBLIC_SUPABASE_URL
@@ -14,7 +15,7 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 9 * * *" # daily at 09:17 UTC
+    - cron: "17 */4 * * *" # every four hours, at 17 minutes past (UTC)
   workflow_dispatch: # lets you run it by hand from the Actions tab
 
 permissions: {}
@@ -33,17 +34,27 @@ jobs:
             echo "::error::Add the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY repository secrets."
             exit 1
           fi
-          status=$(curl -sS -o reply.txt -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 10 \
-            "${SUPABASE_URL%/}/rest/v1/rpc/keepalive" \
-            -H "apikey: $SUPABASE_KEY") || status="no answer"
-          echo "Supabase answered: $status"
-          if [ "$status" = "200" ]; then exit 0; fi
-          # Supabase's own reason, such as a wrong key or a missing function.
-          if [ -f reply.txt ]; then head -c 500 reply.txt; echo; fi
-          case "$status" in
-            401|403) hint="Check that SUPABASE_PUBLISHABLE_KEY is this project's publishable key." ;;
-            404) hint="Check SUPABASE_URL, and run supabase/migrations/0004_keepalive.sql in the Supabase SQL editor." ;;
-            *) hint="The project may be paused: check it in the Supabase dashboard." ;;
-          esac
-          echo "::error::Keep-alive query failed ($status). $hint"
-          exit 1
+          for i in 1 2 3 4 5; do
+            rm -f reply.txt
+            status=$(curl -sS -o reply.txt -w "%{http_code}" --max-time 30 --retry 3 --retry-delay 10 \
+              "${SUPABASE_URL%/}/rest/v1/heartbeat?select=id,note" \
+              -H "apikey: $SUPABASE_KEY") || status="no answer"
+            echo "Read $i of 5: Supabase answered $status"
+            if [ "$status" != "200" ]; then
+              # Supabase's own reason, such as a wrong key or a missing table.
+              if [ -f reply.txt ]; then head -c 500 reply.txt; echo; fi
+              case "$status" in
+                401|403) hint="Check that SUPABASE_PUBLISHABLE_KEY is this project's publishable key, and that supabase/migrations/0005_heartbeat.sql has been run." ;;
+                404) hint="Check SUPABASE_URL, and run supabase/migrations/0005_heartbeat.sql in the Supabase SQL editor." ;;
+                *) hint="The project may be paused: check it in the Supabase dashboard." ;;
+              esac
+              echo "::error::Keep-alive query failed ($status). $hint"
+              exit 1
+            fi
+            # An empty list also answers 200, but means no row was read.
+            if ! grep -q '"id"' reply.txt; then
+              echo "::error::The heartbeat table came back empty. Run supabase/migrations/0005_heartbeat.sql again."
+              exit 1
+            fi
+            if [ "$i" -lt 5 ]; then sleep 5; fi
+          done
